@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. — Mark XIII Omni-AI OS</title>
+  <title>J.A.R.V.I.S. — Mark XIV Omni-Control OS</title>
   <style>
     :root {
       --bg: #030812;
@@ -82,7 +82,7 @@
     .controls-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -115,8 +115,8 @@
       background: rgba(0, 240, 255, 0.08);
       border: 1px solid var(--cyan-dim);
       color: var(--muted);
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.79rem;
       border-radius: 8px;
       cursor: pointer;
     }
@@ -185,8 +185,8 @@
 
     .reactor-wrap {
       position: relative;
-      width: 200px;
-      height: 200px;
+      width: 196px;
+      height: 196px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -201,31 +201,31 @@
     }
 
     .ring-1 {
-      width: 196px;
-      height: 196px;
+      width: 192px;
+      height: 192px;
       border-style: dashed;
       opacity: 0.55;
       animation: spin 18s linear infinite;
     }
 
     .ring-2 {
-      width: 158px;
-      height: 158px;
+      width: 154px;
+      height: 154px;
       border-width: 4px;
       border-color: var(--cyan) transparent var(--blue) transparent;
       animation: spinReverse 9s linear infinite;
     }
 
     .ring-3 {
-      width: 120px;
-      height: 120px;
+      width: 118px;
+      height: 118px;
       border: 2px dotted var(--amber);
       animation: spin 12s linear infinite;
     }
 
     .core-center {
-      width: 82px;
-      height: 82px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, var(--cyan) 45%, var(--blue) 90%);
       box-shadow: 0 0 35px var(--cyan), 0 0 70px rgba(0, 240, 255, 0.5);
@@ -269,7 +269,6 @@
       font-weight: 600;
     }
 
-    /* Live Hearing Bar */
     .hearing-hud {
       width: 100%;
       background: rgba(0, 240, 255, 0.05);
@@ -514,7 +513,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
     }
 
@@ -554,12 +553,13 @@
   <header>
     <div class="brand">
       <div class="status-dot"></div>
-      <span>J.A.R.V.I.S. // OMNI-AI</span>
+      <span>J.A.R.V.I.S. // MARK XIV</span>
     </div>
 
     <div class="controls-bar">
+      <button class="pill-btn" id="tgModalBtn" onclick="openTgModal()">✈️ Telegram Bot</button>
       <button class="pill-btn" id="apiModalBtn" onclick="openApiModal()">🧠 AI Kalit</button>
-      <button class="pill-btn" id="autoChatBtn" onclick="toggleAutoChat()">💬 Suhbat rejimi: O'CHIQ</button>
+      <button class="pill-btn" id="autoChatBtn" onclick="toggleAutoChat()">💬 Suhbat: O'CHIQ</button>
       <div class="lang-switch">
         <button class="lang-btn active" id="btnUz" onclick="setLanguage('uz')">🇺🇿 O'ZBEK</button>
         <button class="lang-btn" id="btnEn" onclick="setLanguage('en')">🇬🇧 ENGLISH</button>
@@ -572,7 +572,7 @@
   </header>
 
   <main>
-    <!-- Left Panel: Voice & AI Controls -->
+    <!-- Left Panel: Voice & Quick Actions -->
     <section class="panel">
       <div class="panel-title">
         <span>Ovoz & Eshitish</span>
@@ -601,16 +601,16 @@
       </div>
 
       <div class="panel-title" style="margin-top: 4px;">
-        <span>Tezkor Savollar & Ilovalar</span>
+        <span>Tezkor Buyruqlar</span>
       </div>
       <div class="cmd-grid">
+        <button class="cmd-chip" onclick="handleCommand('Telegramga kirib Salom qalaysan deb yozvor')">✍️ TG Xabar</button>
+        <button class="cmd-chip" onclick="handleCommand('YouTubeda Messi gollarini qidir')">▶️ YT Qidiruv</button>
+        <button class="cmd-chip" onclick="handleCommand('Chromeda Toshkent ob-havo qidir')">🌐 Chrome Qidiruv</button>
         <button class="cmd-chip" onclick="handleCommand('Dollar kursi qancha?')">💵 Dollar kursi</button>
-        <button class="cmd-chip" onclick="handleCommand('Toshkentda ob-havo qanday?')">🌤️ Ob-havo</button>
-        <button class="cmd-chip" onclick="handleCommand('Sun\'iy intellekt nima?')">🧠 AI nima?</button>
-        <button class="cmd-chip" onclick="handleCommand('Amir Temur haqida ma\'lumot ber')">👑 Amir Temur</button>
         <button class="cmd-chip" onclick="handleCommand('Telegram och')">✈️ Telegram</button>
         <button class="cmd-chip" onclick="handleCommand('VS Code och')">💻 VS Code</button>
-        <button class="cmd-chip" onclick="handleCommand('YouTube och')">▶️ YouTube</button>
+        <button class="cmd-chip" onclick="handleCommand('YouTube och')">🎬 YouTube</button>
         <button class="cmd-chip" onclick="handleCommand('GitHub och')">🐙 GitHub</button>
       </div>
     </section>
@@ -633,7 +633,7 @@
             <div class="mic-meter-bg"><div class="mic-meter-fill" id="micMeterFill"></div></div>
           </div>
         </div>
-        <div class="live-transcript" id="liveTranscript">Mikrofon tugmasini bosib gapiring...</div>
+        <div class="live-transcript" id="liveTranscript">Masalan: "Telegramga kirib Salom deb yoz" yoki "YouTubeda musiqa qidir"</div>
       </div>
 
       <div class="chat-box" id="chatBox"></div>
@@ -641,7 +641,7 @@
       <div class="input-row">
         <button class="btn-mic" id="micBtn" onclick="toggleVoice()">🎤 Gapirish</button>
         <button class="btn-mute" onclick="stopSpeaking()" title="Ovozini o'chirish">🔇 Jim</button>
-        <input type="text" id="cmdInput" placeholder="Istalgan savol bering, hisoblang yoki sayt nomini yozing..." onkeydown="if(event.key==='Enter') sendText()" />
+        <input type="text" id="cmdInput" placeholder="Telegramga yoz, YouTubeda qidir, Chromeda qidir..." onkeydown="if(event.key==='Enter') sendText()" />
         <button onclick="sendText()">Yuborish</button>
       </div>
     </section>
@@ -671,12 +671,31 @@
         <span style="cursor:pointer" onclick="closeApiModal()">✖</span>
       </div>
       <p style="font-size:0.84rem; color:var(--muted); line-height:1.5;">
-        JARVIS xuddi haqiqiy Gemini AI kabi har qanday mavzuda chuqur javob berishi va kod yozishi uchun <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> saytidan bepul API kalit olib shu yerga kiriting:
+        JARVIS har qanday mavzuda chuqur javob berishi uchun <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> saytidan bepul API kalit olib shu yerga kiriting:
       </p>
       <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button style="background:transparent; border-color:var(--danger); color:var(--danger);" onclick="clearApiKey()">O'chirish</button>
         <button onclick="saveApiKey()">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telegram Bot Config Modal -->
+  <div class="modal-backdrop" id="tgModal">
+    <div class="modal-card">
+      <div class="panel-title">
+        <span>Telegram Bot Tezkor Yuborish</span>
+        <span style="cursor:pointer" onclick="closeTgModal()">✖</span>
+      </div>
+      <p style="font-size:0.83rem; color:var(--muted); line-height:1.5;">
+        Agar Bot Token va Chat ID kiritsangiz, <i>"Telegramga kirib ... deb yoz"</i> deganingizda JARVIS xabarni darhol Telegram'ga yuboradi (kalitsiz ham Telegram ilovasini ochib matnni tayyor yozib beradi):
+      </p>
+      <input type="password" id="tgTokenInput" placeholder="Bot Token (masalan: 874627...:AAG...)" />
+      <input type="text" id="tgChatIdInput" placeholder="Chat ID (masalan: 7881483007)" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button style="background:transparent; border-color:var(--danger); color:var(--danger);" onclick="clearTgConfig()">O'chirish</button>
+        <button onclick="saveTgConfig()">Saqlash</button>
       </div>
     </div>
   </div>
@@ -694,7 +713,7 @@
 
     let pendingAction = null;
     let conversationTopic = null;
-    let conversationHistory = []; // Multi-turn memory for Gemini AI
+    let conversationHistory = [];
 
     const chatBox = document.getElementById('chatBox');
     const cmdInput = document.getElementById('cmdInput');
@@ -729,7 +748,7 @@
       document.getElementById('batteryStatus').textContent = '100% (AC)';
     }
 
-    // API Modal
+    // Gemini API Modal
     function updateApiBadge() {
       const hasKey = !!localStorage.getItem('jarvis_gemini_key');
       document.getElementById('aiModeBadge').textContent = hasKey ? 'GEMINI 2.5 AI' : 'OMNI-WIKI';
@@ -748,32 +767,71 @@
       else localStorage.removeItem('jarvis_gemini_key');
       updateApiBadge();
       closeApiModal();
-      addMessage("Gemini AI kaliti ulandi, janob. Endi har qanday murakkab savol berishingiz mumkin.", 'jarvis');
+      addMessage("Gemini AI kaliti ulandi, janob.", 'jarvis');
     }
     function clearApiKey() {
       localStorage.removeItem('jarvis_gemini_key');
       document.getElementById('geminiKeyInput').value = '';
       updateApiBadge();
       closeApiModal();
-      addMessage("API kalit o'chirildi, ichki bilim bazasi faol.", 'jarvis');
+      addMessage("API kalit o'chirildi.", 'jarvis');
     }
     updateApiBadge();
+
+    // Telegram Bot Config Modal
+    function updateTgBadge() {
+      const hasTg = !!(localStorage.getItem('jarvis_tg_token') && localStorage.getItem('jarvis_tg_chat_id'));
+      document.getElementById('tgModalBtn').classList.toggle('active', hasTg);
+      document.getElementById('tgModalBtn').textContent = hasTg ? '✈️ Telegram Bot: FAOL' : '✈️ Telegram Bot';
+    }
+    function openTgModal() {
+      document.getElementById('tgTokenInput').value = localStorage.getItem('jarvis_tg_token') || '';
+      document.getElementById('tgChatIdInput').value = localStorage.getItem('jarvis_tg_chat_id') || '';
+      document.getElementById('tgModal').classList.add('open');
+    }
+    function closeTgModal() {
+      document.getElementById('tgModal').classList.remove('open');
+    }
+    function saveTgConfig() {
+      const token = document.getElementById('tgTokenInput').value.trim();
+      const chatId = document.getElementById('tgChatIdInput').value.trim();
+      if (token && chatId) {
+        localStorage.setItem('jarvis_tg_token', token);
+        localStorage.setItem('jarvis_tg_chat_id', chatId);
+      } else {
+        localStorage.removeItem('jarvis_tg_token');
+        localStorage.removeItem('jarvis_tg_chat_id');
+      }
+      updateTgBadge();
+      closeTgModal();
+      addMessage("Telegram Bot sozlamalari saqlandi, janob. Endi xabarlar avtomatik yuboriladi.", 'jarvis');
+    }
+    function clearTgConfig() {
+      localStorage.removeItem('jarvis_tg_token');
+      localStorage.removeItem('jarvis_tg_chat_id');
+      document.getElementById('tgTokenInput').value = '';
+      document.getElementById('tgChatIdInput').value = '';
+      updateTgBadge();
+      closeTgModal();
+      addMessage("Telegram Bot sozlamalari o'chirildi.", 'jarvis');
+    }
+    updateTgBadge();
 
     function clearChatMemory() {
       conversationHistory = [];
       pendingAction = null;
       conversationTopic = null;
       chatBox.innerHTML = '';
-      addMessage("Suhbat xotirasi tozalandi, janob Abdulbosit. Yangi mavzuda gaplashamizmi?", 'jarvis');
+      addMessage("Suhbat xotirasi tozalandi, janob Abdulbosit.", 'jarvis');
     }
 
     function toggleAutoChat() {
       autoChatMode = !autoChatMode;
       autoChatBtn.classList.toggle('active', autoChatMode);
-      autoChatBtn.textContent = autoChatMode ? '💬 Suhbat rejimi: YONIQ' : "💬 Suhbat rejimi: O'CHIQ";
+      autoChatBtn.textContent = autoChatMode ? '💬 Suhbat: YONIQ' : "💬 Suhbat: O'CHIQ";
       addMessage(
         autoChatMode
-          ? "Suhbat rejimi yoqildi, janob. Men gapirib bo'lishim bilan mikrofoningiz avtomatik yonadi."
+          ? "Suhbat rejimi yoqildi, janob. Javobimdan keyin mikrofon avtomatik yonadi."
           : "Suhbat rejimi o'chirildi.",
         'jarvis',
         true,
@@ -781,7 +839,7 @@
       );
     }
 
-    // 1. CYRILLIC TO LATIN UZBEK TRANSLITERATOR (Fixes Google SpeechRecognition Cyrillic output!)
+    // 1. CYRILLIC TO LATIN UZBEK TRANSLITERATOR
     function cyrillicToLatin(text) {
       if (!/[а-яА-ЯёЁўқғҳЎҚҒҲ]/.test(text)) return text;
 
@@ -828,12 +886,16 @@
       return text.split('').map(ch => map[ch] !== undefined ? map[ch] : ch).join('');
     }
 
-    // Normalize common Speech-to-Text phonetic mishearings
     function normalizeHeardText(raw) {
       let text = cyrillicToLatin(raw).trim();
       text = text
         .replace(/\b(jarviz|jarves|charvis|servis|jaris)\b/gi, 'Jarvis')
-        .replace(/\b(yutub|you tube)\b/gi, 'YouTube')
+        .replace(/\b(yutub|you tube|yutubda|yutubdan)\b/gi, (m) => m.toLowerCase().replace('yutub', 'YouTube'))
+        .replace(/\b(xrom|xromda|xromga|hrom|hromda|chromda|chromega)\b/gi, (m) => {
+          if (m.toLowerCase().endsWith('da')) return "Chrome'da";
+          if (m.toLowerCase().endsWith('ga')) return "Chrome'ga";
+          return 'Chrome';
+        })
         .replace(/\b(gugl|gugel)\b/gi, 'Google')
         .replace(/\b(gitxab|git xab)\b/gi, 'GitHub')
         .replace(/\b(vi es kod|vs kod|vskod)\b/gi, 'VS Code')
@@ -904,8 +966,8 @@
     function testVoice() {
       speak(
         currentLang === 'uz'
-          ? "Salom, janob Abdulbosit. Mening ovozim va eshitish tizimim eng yuqori aniqlikka sozlandi."
-          : "Greetings, Mr. Abdulbosit. My voice and acoustic recognition systems are calibrated to peak clarity."
+          ? "Salom, janob Abdulbosit. Telegramga xabar yozish, YouTube va Chrome qidiruv tizimlari tayyor."
+          : "Greetings, Mr. Abdulbosit. Telegram messaging, YouTube search, and Chrome search modules are online."
       );
     }
 
@@ -933,6 +995,7 @@
         .replace(/[*#_~`]/g, '')
         .replace(/Google/gi, 'Gugl')
         .replace(/YouTube/gi, 'Yutub')
+        .replace(/Chrome/gi, 'Xrom')
         .replace(/GitHub/gi, 'Gitxab')
         .replace(/VS Code/gi, 'Vi Es Kod')
         .trim();
@@ -950,7 +1013,6 @@
       return clean;
     }
 
-    // Sentence-chunked TTS so long AI answers speak smoothly without cutting off
     function speak(text, autoListenAfter = false) {
       if (isListening) return;
       if (!('speechSynthesis' in window)) return;
@@ -960,7 +1022,6 @@
       const cleanText = prepareSpeechText(text);
       if (!cleanText) return;
 
-      // Split into natural sentences
       const sentences = cleanText.match(/[^.!?]+[.!?]*/g) || [cleanText];
       let index = 0;
 
@@ -1011,15 +1072,11 @@
         };
 
         utter.onend = () => {
-          if (mySession === speechSessionId) {
-            speakNextSentence();
-          }
+          if (mySession === speechSessionId) speakNextSentence();
         };
 
         utter.onerror = () => {
-          if (mySession === speechSessionId) {
-            speakNextSentence();
-          }
+          if (mySession === speechSessionId) speakNextSentence();
         };
 
         window.speechSynthesis.speak(utter);
@@ -1054,7 +1111,6 @@
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
 
-      // Save to conversational memory
       conversationHistory.push({
         role: sender === 'user' ? 'user' : 'model',
         parts: [{ text }]
@@ -1089,21 +1145,170 @@
       if (!win || win.closed || typeof win.closed === 'undefined') {
         return addMessage(
           currentLang === 'uz'
-            ? `${siteLabel} saytini ochishga urindim, lekin brauzer yangi oynani blokladi. Tepada Pop-up ruxsatini yoqing, janob.`
+            ? `${siteLabel} ochilishini brauzer blokladi. Tepada Pop-up ruxsatini yoqing, janob.`
             : `Your browser blocked the pop-up for ${siteLabel}. Please allow pop-ups in the address bar, sir.`,
           'jarvis'
         );
       }
       return addMessage(
         currentLang === 'uz'
-          ? `${siteLabel} sayti ochildi, janob.`
+          ? `${siteLabel} ochildi, janob.`
           : `Opening ${siteLabel}, sir.`,
         'jarvis'
       );
     }
 
+    // 3. TELEGRAM MESSAGE COMPOSER & INSTANT SENDER
+    async function executeTelegramWrite(msgText, username = null) {
+      // Copy to clipboard as backup
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(msgText);
+      } catch (e) {}
+
+      const botToken = localStorage.getItem('jarvis_tg_token');
+      const chatId = localStorage.getItem('jarvis_tg_chat_id');
+
+      // If user configured Telegram Bot Token & Chat ID, send directly via API!
+      if (botToken && chatId && !username) {
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: msgText
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            return addMessage(
+              currentLang === 'uz'
+                ? `Telegram'ga "${msgText}" xabari muvaffaqiyatli yuborildi, janob!`
+                : `Message "${msgText}" sent via Telegram, sir!`,
+              'jarvis'
+            );
+          }
+        } catch (e) {}
+      }
+
+      // Open Telegram Desktop App with pre-filled message text
+      if (username) {
+        const cleanUser = username.replace(/^@/, '');
+        launchTarget(`tg://resolve?domain=${encodeURIComponent(cleanUser)}&text=${encodeURIComponent(msgText)}`);
+        return addMessage(
+          currentLang === 'uz'
+            ? `Telegram'da @${cleanUser} chatiga "${msgText}" matni tayyorlab yozildi, janob. Enter tugmasini bossangiz ketadi.`
+            : `Opened @${cleanUser} in Telegram with "${msgText}" pre-filled, sir.`,
+          'jarvis'
+        );
+      }
+
+      launchTarget(`tg://msg?text=${encodeURIComponent(msgText)}`);
+      return addMessage(
+        currentLang === 'uz'
+          ? `Telegram ilovasiga kirib "${msgText}" matnini tayyorlab qo'ydim, janob. Kontakt tanlab Enter bossangiz yuboriladi.`
+          : `Launched Telegram with "${msgText}" ready to send, sir.`,
+        'jarvis'
+      );
+    }
+
+    function parseTelegramCommand(raw, cmd) {
+      if (!cmd.includes('telegram')) return false;
+
+      const writePattern = /(yozvor|yozib yubor|yozib ber|yozib qo'y|yozib qoy|yoz|xabar yubor|xabar jo'nat|xabar jonat|jo'nat|jonat|yubor|write|send|message)/i;
+      if (!writePattern.test(cmd)) return false;
+
+      // Extract optional @username
+      const userMatch = raw.match(/@([a-zA-Z0-9_]{3,})/);
+      const username = userMatch ? userMatch[1] : null;
+
+      // Extract message body
+      let msgBody = raw
+        .replace(/@[a-zA-Z0-9_]{3,}\s*(ga)?/gi, ' ')
+        .replace(/telegramga kirib|telegramga|telegramda|telegramdan|telegram|xabar|deb|yozvor|yozib yubor|yozib ber|yozib qo'y|yozib qoy|yoz|jo'nat|jonat|yubor|iltimos|jarvis|janob|:/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // If user said "Telegramga kirib nimadir yoz" without specifying the message, ask them!
+      if (!msgBody || /^(nimadir|biror narsa|narsa|something)$/i.test(msgBody)) {
+        pendingAction = { type: 'telegram_compose', username };
+        addMessage(
+          currentLang === 'uz'
+            ? "Telegramga nima deb yozib yuboray, janob?"
+            : "What message would you like me to write in Telegram, sir?",
+          'jarvis',
+          true,
+          true
+        );
+        return true;
+      }
+
+      executeTelegramWrite(msgBody, username);
+      return true;
+    }
+
+    // 4. YOUTUBE & CHROME (GOOGLE) SEARCH PARSER
+    function parsePlatformSearch(raw, cmd) {
+      const hasYouTube = /(youtube|yutub|you tube)/i.test(cmd);
+      const hasChromeOrGoogle = /(chrome|xrom|google|gugl|brauzer)/i.test(cmd);
+      const hasSearchVerb = /(qidir|izla|top|ko'rsat|korsat|qo'y|qoy|search|find|kirib)/i.test(cmd);
+
+      if (hasYouTube && hasSearchVerb) {
+        const query = raw
+          .replace(/youtube'da|youtubeda|youtube da|youtube'dan|youtubedan|youtube dan|youtube'ga kirib|youtubega kirib|youtube ga kirib|youtube|yutubda|yutubdan|yutub|qidirib ber|qidir|izla|topib ber|top|ko'rsat|korsat|qo'yib ber|qo'y|qoy|kirib|iltimos|jarvis|janob/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (query) {
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
+          addMessage(
+            currentLang === 'uz'
+              ? `YouTube'dan "${query}" qidirilmoqda, janob.`
+              : `Searching YouTube for "${query}", sir.`,
+            'jarvis'
+          );
+          return true;
+        }
+      }
+
+      if (hasChromeOrGoogle && hasSearchVerb) {
+        const query = raw
+          .replace(/chrome'da|chromeda|chrome da|chrome'ga kirib|chromega kirib|chrome ga kirib|chrome|xromda|xromga kirib|xrom|google'da|googleda|google da|google'dan|googledan|google dan|google|guglda|gugl|brauzerda|qidirib ber|qidir|izla|topib ber|top|ko'rsat|korsat|kirib|iltimos|jarvis|janob/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (query) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+          addMessage(
+            currentLang === 'uz'
+              ? `Chrome'da Google orqali "${query}" qidirilmoqda, janob.`
+              : `Searching Google in Chrome for "${query}", sir.`,
+            'jarvis'
+          );
+          return true;
+        }
+      }
+
+      // General search without platform specified
+      if (cmd.includes('qidir') || cmd.includes('izla') || cmd.includes('search')) {
+        const query = raw.replace(/qidirib ber|qidir|izla|search|iltimos|jarvis|janob/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (query) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+          addMessage(
+            currentLang === 'uz'
+              ? `Google'dan "${query}" qidirilmoqda, janob.`
+              : `Searching Google for "${query}", sir.`,
+            'jarvis'
+          );
+          return true;
+        }
+      }
+
+      return false;
+    }
+
     function resolveWebsite(raw, cmd) {
-      if (cmd.includes('qidir') || cmd.includes('izla') || cmd.includes('search') || cmd.includes('haqida') || cmd.includes('nima') || cmd.includes('kim') || cmd.includes('kurs')) return null;
+      if (cmd.includes('haqida') || cmd.includes('nima') || cmd.includes('kim') || cmd.includes('kurs')) return null;
       if (cmd.includes('telegram') || cmd.includes('vs code') || cmd.includes('vscode') || cmd.includes('kalkulyator') || cmd.includes('calculator') || cmd.includes('sozlama') || cmd.includes('settings') || cmd.includes('spotify')) {
         return null;
       }
@@ -1117,8 +1322,8 @@
 
       const knownSites = [
         { keys: ['youtube', 'yutub'], url: 'https://www.youtube.com', label: 'YouTube' },
+        { keys: ['chrome', 'xrom', 'google', 'gugl'], url: 'https://www.google.com', label: 'Chrome / Google' },
         { keys: ['github', 'gitxab'], url: 'https://github.com/fifaazimov-dot', label: 'GitHub' },
-        { keys: ['google', 'gugl'], url: 'https://www.google.com', label: 'Google' },
         { keys: ['vercel', 'versel'], url: 'https://vercel.com', label: 'Vercel' },
         { keys: ['instagram'], url: 'https://www.instagram.com', label: 'Instagram' },
         { keys: ['chatgpt', 'gpt'], url: 'https://chatgpt.com', label: 'ChatGPT' },
@@ -1178,7 +1383,7 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // 3. OMNI-AI KNOWLEDGE & REAL-TIME DATA ENGINE
+    // 5. OMNI-AI KNOWLEDGE & REAL-TIME DATA ENGINE
     async function fetchAIInformation(rawQuery) {
       reactor.classList.add('thinking');
       stateLabel.textContent = currentLang === 'uz' ? 'TAHLIL QILMOQDAMAN...' : 'ANALYZING DATA...';
@@ -1186,7 +1391,7 @@
       const geminiKey = localStorage.getItem('jarvis_gemini_key');
       const lower = rawQuery.toLowerCase();
 
-      // A. Live Currency Exchange Rates (USD, EUR, RUB -> UZS)
+      // Live Currency Exchange Rates
       if (lower.includes('dollar') || lower.includes('kurs') || lower.includes('rubl') || lower.includes('yevro') || lower.includes('euro') || lower.includes('valyuta')) {
         try {
           const res = await fetch('https://open.er-api.com/v6/latest/USD');
@@ -1213,7 +1418,7 @@
             const totalUsd = Math.round(amount * usdToUzs).toLocaleString('uz-UZ');
             return addMessage(
               currentLang === 'uz'
-                ? `Hozirgi xalqaro kurs bo'yicha ${amount} AQSh dollari taxminan ${totalUsd} so'mga teng, janob.`
+                ? `Hozirgi kurs bo'yicha ${amount} AQSh dollari taxminan ${totalUsd} so'mga teng, janob.`
                 : `At current exchange rates, ${amount} US dollars is approximately ${totalUsd} Uzbek soums, sir.`,
               'jarvis'
             );
@@ -1221,7 +1426,7 @@
         } catch (e) {}
       }
 
-      // B. Live Weather (Open-Meteo API)
+      // Live Weather
       if (lower.includes('ob-havo') || lower.includes('ob havo') || lower.includes('harorat') || lower.includes('weather')) {
         try {
           let city = 'Tashkent';
@@ -1272,12 +1477,12 @@
         } catch (e) {}
       }
 
-      // C. Full Generative AI via Gemini 2.5 Flash (if API key is saved)
+      // Full Generative AI via Gemini 2.5 Flash (if key saved)
       if (geminiKey) {
         try {
           const systemInstruction = currentLang === 'uz'
-            ? "Sen J.A.R.V.I.S. — janob Abdulbositning eng aqlli sun'iy intellekt yordamchisisiz. Har qanday savolga o'zbek tilida aniq, mantiqli, do'stona va xuddi tirik sun'iy intellektdek 2-4 gap bilan javob ber. Yulduzcha, panjara yoki murakkab belgilarni ishlatma, chunki javobing ovoz chiqarib o'qiladi."
-            : "You are J.A.R.V.I.S., Mr. Abdulbosit's personal AI assistant. Answer clearly and intelligently in 2-4 sentences without markdown symbols.";
+            ? "Sen J.A.R.V.I.S. — janob Abdulbositning eng aqlli sun'iy intellekt yordamchisisiz. Savollarga o'zbek tilida aniq, mantiqli va 2-4 gap bilan javob ber. Yulduzcha yoki murakkab belgilarni ishlatma."
+            : "You are J.A.R.V.I.S., Mr. Abdulbosit's personal AI assistant. Answer clearly in 2-4 sentences without markdown symbols.";
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
             method: 'POST',
@@ -1297,7 +1502,7 @@
         } catch (e) {}
       }
 
-      // D. Multi-Source Open Knowledge Base (Uzbek Wikipedia + English Wikipedia + DuckDuckGo)
+      // Wikipedia + DuckDuckGo Knowledge Base
       const cleanTopic = rawQuery
         .replace(/(haqida ma'lumot ber|haqida malumot ber|haqida aytib ber|haqida tushuntir|haqida|ma'lumot ber|malumot ber|nima u|nima degani|nima|kim u|kim bo'lgan|kim|qayerda|qachon|tushuntirib ber|aytib ber|what is|who is|tell me about|\?)/gi, ' ')
         .replace(/\s+/g, ' ')
@@ -1322,16 +1527,13 @@
               if (summary && summary.length > 25) {
                 reactor.classList.remove('thinking');
                 stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
-                const prefix = currentLang === 'uz'
-                  ? `Bilimlar bazamga ko'ra: `
-                  : `According to my knowledge base: `;
+                const prefix = currentLang === 'uz' ? `Bilimlar bazamga ko'ra: ` : `According to my knowledge base: `;
                 return addMessage(`${prefix}${summary}`, 'jarvis');
               }
             }
           } catch (e) {}
         }
 
-        // DuckDuckGo Instant Answer fallback
         try {
           const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanTopic)}&format=json&no_html=1&skip_disambig=1`);
           const ddgData = await ddgRes.json();
@@ -1343,7 +1545,6 @@
         } catch (e) {}
       }
 
-      // E. Smart Google Search Offer with "Ha / Yo'q" Memory
       reactor.classList.remove('thinking');
       stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
       pendingAction = { type: 'google_search', query: rawQuery };
@@ -1362,8 +1563,20 @@
       addMessage(raw, 'user', false);
       const cmd = raw.toLowerCase().trim();
 
-      // 1. CHECK PENDING CONFIRMATION ("Ha" / "Yo'q")
+      // 1. CHECK PENDING MULTI-TURN ACTIONS (Telegram Compose or Ha/Yo'q)
       if (pendingAction) {
+        if (pendingAction.type === 'telegram_compose') {
+          const action = pendingAction;
+          pendingAction = null;
+          if (isNegative(cmd)) {
+            return addMessage(
+              currentLang === 'uz' ? "Xo'p, Telegram xabari bekor qilindi, janob." : "Telegram message cancelled, sir.",
+              'jarvis'
+            );
+          }
+          return executeTelegramWrite(raw, action.username);
+        }
+
         if (isAffirmative(cmd)) {
           const action = pendingAction;
           pendingAction = null;
@@ -1392,7 +1605,7 @@
           return addMessage(
             currentLang === 'uz'
               ? pickRandom([
-                  "Tushunarli, janob. Bekor qildim. Yana qanday savolingiz bor?",
+                  "Tushunarli, janob. Bekor qildim. Yana qanday buyrug'ingiz bor?",
                   "Xo'p, qidirmadim. Boshqa mavzuda gaplashamizmi?",
                   "Mayli, janob. Buyrug'ingizni kutyapman."
                 ])
@@ -1419,7 +1632,7 @@
         }
         return addMessage(
           currentLang === 'uz'
-            ? "Eshitaman, janob Abdulbosit. Qanday savol yoki buyrug'ingiz bor?"
+            ? "Eshitaman, janob Abdulbosit. Qanday buyrug'ingiz bor?"
             : "Yes, sir? How may I assist?",
           'jarvis',
           true,
@@ -1431,13 +1644,23 @@
         conversationTopic = null;
         return addMessage(
           currentLang === 'uz'
-            ? "Tushunarli, janob. Men shu yerdaman, savol tug'ilsa bemalol so'rang."
+            ? "Tushunarli, janob. Men shu yerdaman, kerak bo'lsam chaqiring."
             : "Very well, sir. I am here whenever you need me.",
           'jarvis'
         );
       }
 
-      // 3. DESKTOP APPS
+      // 3. TELEGRAM WRITE / SEND MESSAGE ("Telegramga kirib ... deb yoz")
+      if (parseTelegramCommand(raw, cmd)) {
+        return;
+      }
+
+      // 4. YOUTUBE & CHROME (GOOGLE) SEARCH ("YouTubeda ... qidir" / "Chromeda ... qidir")
+      if (parsePlatformSearch(raw, cmd)) {
+        return;
+      }
+
+      // 5. DESKTOP APPS
       if (cmd.includes('telegram')) {
         launchTarget('tg://');
         return addMessage(
@@ -1474,30 +1697,13 @@
         );
       }
 
-      // 4. DIRECT SEARCH
-      if (cmd.includes('qidir') || cmd.includes('izla') || cmd.includes('search')) {
-        const query = raw.replace(/google dan|google'dan|youtube dan|qidir|izla|search/gi, '').trim();
-        if (cmd.includes('youtube')) {
-          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
-          return addMessage(
-            currentLang === 'uz' ? `YouTube'dan ${query} qidirilmoqda.` : `Searching YouTube for ${query}.`,
-            'jarvis'
-          );
-        }
-        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
-        return addMessage(
-          currentLang === 'uz' ? `Google'dan ${query} qidirilmoqda.` : `Searching Google for ${query}.`,
-          'jarvis'
-        );
-      }
-
-      // 5. OPEN ANY WEBSITE
+      // 6. OPEN ANY WEBSITE
       const targetSite = resolveWebsite(raw, cmd);
       if (targetSite) {
         return openWebsiteSafely(targetSite.url, targetSite.label);
       }
 
-      // 6. PERSONAL CONVERSATION
+      // 7. PERSONAL CONVERSATION
       if (cmd.includes('qalaysan') || cmd.includes('ishlar qalay') || cmd.includes('nima gap') || cmd.includes('ahvol') || cmd.includes('how are you')) {
         conversationTopic = 'how_are_you';
         return addMessage(
@@ -1513,7 +1719,7 @@
       if (cmd.includes('sen kimsan') || cmd.includes('isming nima') || cmd.includes('kim yaratgan') || cmd.includes('who are you')) {
         return addMessage(
           currentLang === 'uz'
-            ? "Men JARVISman — janob Abdulbosit tomonidan yaratilgan shaxsiy sun'iy intellekt yordamchisi. Savollaringizga ilmiy va aniq ma'lumot berish, valyuta va ob-havoni aniqlash, ilova va saytlarni boshqarish uchun tayyorman."
+            ? "Men JARVISman — janob Abdulbosit tomonidan yaratilgan shaxsiy sun'iy intellekt yordamchisi. Telegramga xabar yozish, YouTube va Chrome'da qidirish hamda savollaringizga javob berish uchun tayyorman."
             : "I am JARVIS, your personal AI assistant created by Mr. Abdulbosit.",
           'jarvis'
         );
@@ -1540,15 +1746,15 @@
       if (cmd.includes('salom') || cmd.includes('assalom') || cmd.includes('hello') || cmd.includes('hi')) {
         return addMessage(
           currentLang === 'uz'
-            ? "Va alaykum assalom, janob Abdulbosit! Qanday mavzuda ma'lumot kerak yoki qaysi saytga kiramiz?"
-            : "Greetings, Mr. Abdulbosit. What information do you need today?",
+            ? "Va alaykum assalom, janob Abdulbosit! Telegramga xabar yozamizmi yoki YouTube va Chrome'dan biror narsa qidiramizmi?"
+            : "Greetings, Mr. Abdulbosit. How may I assist you today?",
           'jarvis',
           true,
           true
         );
       }
 
-      // 7. TIME & DATE
+      // 8. TIME & DATE
       if (cmd.includes('soat') || cmd.includes('vaqt') || cmd.includes('time')) {
         const time = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
         return addMessage(
@@ -1565,7 +1771,7 @@
         );
       }
 
-      // 8. NOTES & MATH & JOKES
+      // 9. NOTES & MATH & JOKES
       if (cmd.startsWith('eslatma') || cmd.startsWith('note')) {
         const noteText = raw.replace(/eslatma qo'sh|eslatma:|note:/gi, '').trim();
         if (noteText) {
@@ -1577,7 +1783,6 @@
         }
       }
 
-      // Percentage calculation (e.g. "250000 ning 15 foizi")
       const pctMatch = cmd.match(/(\d+(?:\.\d+)?)\s*(?:ning)?\s*(\d+(?:\.\d+)?)\s*(?:foiz|%)/);
       if (pctMatch) {
         const base = parseFloat(pctMatch[1]);
@@ -1608,17 +1813,16 @@
         return addMessage(pickRandom(jokes), 'jarvis');
       }
 
-      // 9. ALL OTHER QUERIES -> REAL AI KNOWLEDGE ENGINE!
+      // 10. ALL OTHER QUERIES -> OMNI-AI KNOWLEDGE ENGINE
       await fetchAIInformation(raw);
     }
 
-    // 4. ENHANCED ACOUSTIC HEARING (Interim Subtitles + Pause Tolerance + Audio Meter)
+    // 6. ENHANCED ACOUSTIC HEARING
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let silenceTimer = null;
     let finalBuffer = '';
 
-    // Real-time Microphone Audio Visualizer
     let audioCtx = null;
     let analyser = null;
     let micStream = null;
@@ -1708,7 +1912,6 @@
           liveTranscriptEl.textContent = `"${displayPreview}"`;
         }
 
-        // Wait 1.15s of silence after user finishes speaking so mid-sentence breaths don't cut them off
         silenceTimer = setTimeout(() => {
           const completeSentence = (finalBuffer + ' ' + interim).trim();
           if (completeSentence) {
@@ -1754,9 +1957,7 @@
         return addMessage("Brauzeringiz mikrofonni qo'llab-quvvatlamaydi.", 'jarvis');
       }
       if (!isListening) {
-        try {
-          recognition.start();
-        } catch (e) {}
+        try { recognition.start(); } catch (e) {}
       }
     }
 
@@ -1802,7 +2003,7 @@
     }
 
     renderNotes();
-    addMessage("Xayrli kun, janob Abdulbosit. Yangilangan ovoz, jonli eshitish va bilimlar bazasi ishga tushirildi. Qanday yordam bera olaman?", 'jarvis', false);
+    addMessage("Xayrli kun, janob Abdulbosit. Telegramga xabar yozish, YouTube va Chrome qidiruv tizimlari ishga tushirildi. Nima buyurasiz?", 'jarvis', false);
   </script>
 </body>
 </html>
