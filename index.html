@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Mark XII Neural Knowledge OS</title>
+  <style>
+    :root {
+      --bg: #030812;
+      --panel: rgba(8, 22, 44, 0.85);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.22);
+      --blue: #0077ff;
+      --amber: #ffb703;
+      --danger: #ff3b5c;
+      --green: #00ff88;
+      --text: #e6f7ff;
+      --muted: #7aa3c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 35%, #071936 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--cyan-dim);
+      background: rgba(3, 8, 18, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      font-size: 1.15rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .lang-btn.active {
+      background: var(--cyan);
+      color: #021024;
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .pill-btn {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim);
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: rgba(0, 255, 136, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+
+    .hud-meta {
+      display: flex;
+      gap: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .hud-meta span b {
+      color: var(--cyan);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 310px;
+      gap: 20px;
+      padding: 20px 28px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.06), inset 0 0 15px rgba(0, 240, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border-bottom: 1px solid var(--cyan-dim);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .core-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .reactor-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      transition: all 0.3s ease;
+    }
+
+    .ring-1 {
+      width: 205px;
+      height: 205px;
+      border-style: dashed;
+      opacity: 0.55;
+      animation: spin 18s linear infinite;
+    }
+
+    .ring-2 {
+      width: 165px;
+      height: 165px;
+      border-width: 4px;
+      border-color: var(--cyan) transparent var(--blue) transparent;
+      animation: spinReverse 9s linear infinite;
+    }
+
+    .ring-3 {
+      width: 126px;
+      height: 126px;
+      border: 2px dotted var(--amber);
+      animation: spin 12s linear infinite;
+    }
+
+    .core-center {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--cyan) 45%, var(--blue) 90%);
+      box-shadow: 0 0 35px var(--cyan), 0 0 70px rgba(0, 240, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #021024;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      user-select: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reactor-wrap:hover .core-center {
+      transform: scale(1.06);
+    }
+
+    .reactor-wrap.listening .core-center {
+      background: radial-gradient(circle, #fff 0%, #ff4d6d 50%, #c9184a 95%);
+      box-shadow: 0 0 45px #ff4d6d, 0 0 85px rgba(255, 77, 109, 0.7);
+      animation: pulseFast 0.8s infinite;
+    }
+
+    .reactor-wrap.thinking .core-center {
+      background: radial-gradient(circle, #fff 0%, var(--amber) 50%, #fb8500 95%);
+      box-shadow: 0 0 45px var(--amber);
+      animation: pulseFast 0.6s infinite;
+    }
+
+    .reactor-wrap.speaking .ring-2 {
+      animation-duration: 1.5s;
+      border-color: var(--green) transparent var(--cyan) transparent;
+    }
+
+    .state-label {
+      font-size: 0.88rem;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .chat-box {
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+      max-height: 340px;
+      overflow-y: auto;
+      background: rgba(2, 10, 22, 0.82);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 86%;
+      line-height: 1.5;
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+
+    .msg.jarvis {
+      align-self: flex-start;
+      background: rgba(0, 240, 255, 0.1);
+      border-left: 3px solid var(--cyan);
+      color: var(--text);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(0, 119, 255, 0.24);
+      border-right: 3px solid var(--blue);
+      color: #fff;
+    }
+
+    .input-row {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], input[type="password"], select {
+      background: rgba(4, 15, 32, 0.92);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      outline: none;
+      font-size: 0.88rem;
+    }
+
+    input[type="text"], input[type="password"] {
+      flex: 1;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--blue), #0051b3);
+      color: #fff;
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: var(--cyan);
+      color: #021024;
+      box-shadow: 0 0 15px var(--cyan);
+    }
+
+    .btn-mic {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan);
+    }
+
+    .btn-mic.active {
+      background: var(--danger);
+      border-color: #ff8fa3;
+      color: #fff;
+    }
+
+    .btn-mute {
+      background: rgba(255, 59, 92, 0.15);
+      border-color: var(--danger);
+      color: #ff8fa3;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cmd-chip {
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid var(--cyan-dim);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      color: var(--muted);
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(0, 240, 255, 0.12);
+    }
+
+    .stat-row b {
+      color: var(--text);
+    }
+
+    .voice-select {
+      width: 100%;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      margin-top: 4px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+    }
+
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 119, 255, 0.12);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .note-item button {
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* API Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #07152b;
+      border: 1px solid var(--cyan);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.2);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes pulseFast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @media (max-width: 1050px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="status-dot"></div>
+      <span>J.A.R.V.I.S. // AI CORE</span>
+    </div>
+
+    <div class="controls-bar">
+      <button class="pill-btn" id="apiModalBtn" onclick="openApiModal()">🧠 AI Kalit</button>
+      <button class="pill-btn" id="autoChatBtn" onclick="toggleAutoChat()">💬 Suhbat rejimi: O'CHIQ</button>
+      <div class="lang-switch">
+        <button class="lang-btn active" id="btnUz" onclick="setLanguage('uz')">🇺🇿 O'ZBEK</button>
+        <button class="lang-btn" id="btnEn" onclick="setLanguage('en')">🇬🇧 ENGLISH</button>
+      </div>
+      <div class="hud-meta">
+        <span>JANOB: <b>ABDULBOSIT</b></span>
+        <span>SOAT: <b id="clock">--:--:--</b></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Panel: Voice Tuning & Quick AI Prompts -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Ovoz & AI Tizimi</span>
+        <span id="aiModeBadge">WIKI+AI</span>
+      </div>
+      <div>
+        <div class="stat-row"><span>Faol ovoz:</span><b id="activeVoiceName">Yuklanmoqda...</b></div>
+        <div class="stat-row"><span>Batareya:</span><b id="batteryStatus">...</b></div>
+
+        <div style="margin-top: 6px;">
+          <label for="voiceSelect" style="font-size: 0.78rem; color: var(--muted);">Ovozni tanlash:</label>
+          <select id="voiceSelect" class="voice-select" onchange="manualVoiceChange()"></select>
+        </div>
+
+        <div class="slider-row">
+          <span>Tezlik:</span>
+          <input type="range" id="rateSlider" min="0.8" max="1.25" step="0.02" value="1.0" onchange="updateVoiceTuning()" />
+          <b id="rateVal">1.0</b>
+        </div>
+        <div class="slider-row">
+          <span>Ton:</span>
+          <input type="range" id="pitchSlider" min="0.75" max="1.15" step="0.02" value="0.98" onchange="updateVoiceTuning()" />
+          <b id="pitchVal">0.98</b>
+        </div>
+        <button style="width:100%; margin-top:8px; padding:7px;" onclick="testVoice()">🔊 Ovozni tekshirish</button>
+      </div>
+
+      <div class="panel-title" style="margin-top: 4px;">
+        <span>AI Savollar & Ilovalar</span>
+      </div>
+      <div class="cmd-grid">
+        <button class="cmd-chip" onclick="handleCommand('Sun\'iy intellekt nima?')">🧠 AI nima?</button>
+        <button class="cmd-chip" onclick="handleCommand('Alisher Navoiy kim?')">📜 Navoiy kim?</button>
+        <button class="cmd-chip" onclick="handleCommand('Toshkentda ob-havo qanday?')">🌤️ Ob-havo</button>
+        <button class="cmd-chip" onclick="handleCommand('Lionel Messi haqida ma\'lumot ber')">⚽ Messi haqida</button>
+        <button class="cmd-chip" onclick="handleCommand('Telegram och')">✈️ Telegram</button>
+        <button class="cmd-chip" onclick="handleCommand('VS Code och')">💻 VS Code</button>
+        <button class="cmd-chip" onclick="handleCommand('YouTube och')">▶️ YouTube</button>
+        <button class="cmd-chip" onclick="handleCommand('GitHub och')">🐙 GitHub</button>
+      </div>
+    </section>
+
+    <!-- Center Panel: Arc Reactor & Voice/Chat -->
+    <section class="panel core-stage">
+      <div class="reactor-wrap" id="reactor" onclick="toggleVoice()" title="Gapirish uchun bosing">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="core-center">JARVIS</div>
+      </div>
+      <div class="state-label" id="stateLabel">KUTISH REJIMIDA</div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="input-row">
+        <button class="btn-mic" id="micBtn" onclick="toggleVoice()">🎤 Gapirish</button>
+        <button class="btn-mute" onclick="stopSpeaking()" title="Ovozini o'chirish">🔇 Jim</button>
+        <input type="text" id="cmdInput" placeholder="Istalgan savol bering (masalan: Quyosh sistemasi nima, ob-havo)..." onkeydown="if(event.key==='Enter') sendText()" />
+        <button onclick="sendText()">Yuborish</button>
+      </div>
+    </section>
+
+    <!-- Right Panel: Notes -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Tezkor Eslatmalar</span>
+        <span id="noteCount">0</span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="noteInput" placeholder="Yangi eslatma..." onkeydown="if(event.key==='Enter') addNote()" />
+        <button onclick="addNote()">+</button>
+      </div>
+      <div id="notesList"></div>
+    </section>
+  </main>
+
+  <!-- Optional Gemini AI API Key Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-card">
+      <div class="panel-title">
+        <span>Google Gemini AI Ulanishi</span>
+        <span style="cursor:pointer" onclick="closeApiModal()">✖</span>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); line-height:1.45;">
+        Bepul <b>Gemini API kalitini</b> kiritsangiz, JARVIS har qanday murakkab savolga haqiqiy generative AI sifatida javob beradi. Kalitsiz ham Vikipediya va ob-havo bazasi ishlayveradi.
+      </p>
+      <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button style="background:transparent; border-color:var(--danger); color:var(--danger);" onclick="clearApiKey()">O'chirish</button>
+        <button onclick="saveApiKey()">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'uz';
+    let availableVoices = [];
+    let selectedVoice = null;
+    let isListening = false;
+    let isSpeaking = false;
+    let autoChatMode = false;
+    let voiceRate = 1.0;
+    let voicePitch = 0.98;
+
+    let pendingAction = null;
+    let conversationTopic = null;
+
+    const chatBox = document.getElementById('chatBox');
+    const cmdInput = document.getElementById('cmdInput');
+    const reactor = document.getElementById('reactor');
+    const stateLabel = document.getElementById('stateLabel');
+    const micBtn = document.getElementById('micBtn');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const activeVoiceName = document.getElementById('activeVoiceName');
+    const autoChatBtn = document.getElementById('autoChatBtn');
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('uz-UZ');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Battery
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const updateBat = () => {
+          document.getElementById('batteryStatus').textContent = Math.round(b.level * 100) + '%' + (b.charging ? ' ⚡' : '');
+        };
+        updateBat();
+        b.addEventListener('levelchange', updateBat);
+        b.addEventListener('chargingchange', updateBat);
+      });
+    } else {
+      document.getElementById('batteryStatus').textContent = '100% (AC)';
+    }
+
+    // API Modal
+    function updateApiBadge() {
+      const hasKey = !!localStorage.getItem('jarvis_gemini_key');
+      document.getElementById('aiModeBadge').textContent = hasKey ? 'GEMINI AI' : 'WIKI+AI';
+      document.getElementById('apiModalBtn').classList.toggle('active', hasKey);
+    }
+    function openApiModal() {
+      document.getElementById('geminiKeyInput').value = localStorage.getItem('jarvis_gemini_key') || '';
+      document.getElementById('apiModal').classList.add('open');
+    }
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.remove('open');
+    }
+    function saveApiKey() {
+      const val = document.getElementById('geminiKeyInput').value.trim();
+      if (val) localStorage.setItem('jarvis_gemini_key', val);
+      else localStorage.removeItem('jarvis_gemini_key');
+      updateApiBadge();
+      closeApiModal();
+      addMessage("AI kalit sozlamalari saqlandi, janob.", 'jarvis');
+    }
+    function clearApiKey() {
+      localStorage.removeItem('jarvis_gemini_key');
+      document.getElementById('geminiKeyInput').value = '';
+      updateApiBadge();
+      closeApiModal();
+      addMessage("API kalit o'chirildi, ichki Vikipediya va AI bazasi faol.", 'jarvis');
+    }
+    updateApiBadge();
+
+    function toggleAutoChat() {
+      autoChatMode = !autoChatMode;
+      autoChatBtn.classList.toggle('active', autoChatMode);
+      autoChatBtn.textContent = autoChatMode ? '💬 Suhbat rejimi: YONIQ' : "💬 Suhbat rejimi: O'CHIQ";
+      addMessage(
+        autoChatMode
+          ? "Suhbat rejimi yoqildi, janob. Javob berganimdan so'ng mikrofon avtomatik yonadi."
+          : "Suhbat rejimi o'chirildi.",
+        'jarvis',
+        true,
+        false
+      );
+    }
+
+    // Load & Select Most Natural Human Voice
+    function populateVoices() {
+      availableVoices = window.speechSynthesis.getVoices();
+      if (!availableVoices.length) return;
+
+      voiceSelect.innerHTML = availableVoices.map((v, idx) =>
+        `<option value="${idx}">${v.name} (${v.lang})</option>`
+      ).join('');
+
+      pickBestVoiceForLang(currentLang);
+    }
+
+    function pickBestVoiceForLang(lang) {
+      if (!availableVoices.length) return;
+      let best = null;
+
+      if (lang === 'uz') {
+        // 1. Native Uzbek Neural (Edge Sardor/Madina)
+        // 2. Turkish Neural/Google (tr-TR) — phonetically matches Uzbek Latin almost 1:1!
+        // 3. Natural English/Russian fallback
+        best =
+          availableVoices.find(v => v.name.includes('Sardor') && v.lang.toLowerCase().includes('uz')) ||
+          availableVoices.find(v => v.name.includes('Madina') && v.lang.toLowerCase().includes('uz')) ||
+          availableVoices.find(v => v.lang.toLowerCase().includes('uz')) ||
+          availableVoices.find(v => v.lang.toLowerCase().startsWith('tr') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Tolga') || v.name.includes('Emel'))) ||
+          availableVoices.find(v => v.lang.toLowerCase().startsWith('tr')) ||
+          availableVoices.find(v => v.name.includes('Microsoft Ryan Online')) ||
+          availableVoices.find(v => v.name.includes('Google UK English Male')) ||
+          availableVoices[0];
+      } else {
+        best =
+          availableVoices.find(v => v.name.includes('Microsoft Ryan Online')) ||
+          availableVoices.find(v => v.name.includes('Google UK English Male')) ||
+          availableVoices.find(v => v.name.includes('Microsoft Christopher Online')) ||
+          availableVoices.find(v => v.lang === 'en-GB') ||
+          availableVoices.find(v => v.lang.startsWith('en')) ||
+          availableVoices[0];
+      }
+
+      if (best) {
+        selectedVoice = best;
+        const idx = availableVoices.indexOf(best);
+        if (idx >= 0) voiceSelect.value = idx;
+        activeVoiceName.textContent = best.name.replace('Microsoft ', '').replace('Online (Natural) - ', '');
+      }
+    }
+
+    function manualVoiceChange() {
+      const idx = parseInt(voiceSelect.value, 10);
+      if (!isNaN(idx) && availableVoices[idx]) {
+        selectedVoice = availableVoices[idx];
+        activeVoiceName.textContent = selectedVoice.name.replace('Microsoft ', '').replace('Online (Natural) - ', '');
+        testVoice();
+      }
+    }
+
+    function updateVoiceTuning() {
+      voiceRate = parseFloat(document.getElementById('rateSlider').value);
+      voicePitch = parseFloat(document.getElementById('pitchSlider').value);
+      document.getElementById('rateVal').textContent = voiceRate.toFixed(2);
+      document.getElementById('pitchVal').textContent = voicePitch.toFixed(2);
+    }
+
+    function testVoice() {
+      speak(
+        currentLang === 'uz'
+          ? "Salom, janob Abdulbosit. Mening ovozim endi ancha tabiiy va tushunarli eshitilyaptimi?"
+          : "Greetings, Mr. Abdulbosit. My vocal synthesizer has been recalibrated for natural clarity."
+      );
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      reactor.classList.remove('speaking');
+      if (!isListening) {
+        stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+      }
+    }
+
+    // Phonetic Uzbek Normalizer so Turkish/Universal TTS reads Uzbek without broken accents
+    function prepareSpeechText(text) {
+      let clean = text
+        .replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F900}-\u{1F9FF}|\u{1F1E0}-\u{1F1FF}]/gu, '')
+        .replace(/https?:\/\/[^\s]+/gi, '')
+        .replace(/[*#_~`]/g, '')
+        .replace(/Google/gi, 'Gugl')
+        .replace(/YouTube/gi, 'Yutub')
+        .replace(/GitHub/gi, 'Gitxab')
+        .replace(/VS Code/gi, 'Vi Es Kod')
+        .trim();
+
+      if (currentLang === 'uz' && selectedVoice && !selectedVoice.lang.toLowerCase().includes('uz')) {
+        clean = clean
+          .replace(/o['‘’`]/gi, 'o')
+          .replace(/g['‘’`]/gi, 'ğ')
+          .replace(/['‘’`]/g, '')
+          .replace(/sh/gi, 'ş')
+          .replace(/ch/gi, 'ç')
+          .replace(/q/gi, 'k')
+          .replace(/x/gi, 'h');
+      }
+      return clean;
+    }
+
+    function speak(text, autoListenAfter = false) {
+      if (isListening) return;
+      if (!('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+      const cleanText = prepareSpeechText(text);
+      if (!cleanText) return;
+
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      if (selectedVoice) {
+        utter.voice = selectedVoice;
+        utter.lang = selectedVoice.lang;
+      } else {
+        utter.lang = currentLang === 'uz' ? 'uz-UZ' : 'en-GB';
+      }
+
+      utter.rate = voiceRate;
+      utter.pitch = voicePitch;
+
+      utter.onstart = () => {
+        if (isListening) {
+          window.speechSynthesis.cancel();
+          return;
+        }
+        isSpeaking = true;
+        reactor.classList.add('speaking');
+        stateLabel.textContent = currentLang === 'uz' ? 'JAVOB BERMOQDA...' : 'SPEAKING...';
+      };
+
+      utter.onend = () => {
+        isSpeaking = false;
+        reactor.classList.remove('speaking');
+        if (!isListening) {
+          stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+        }
+        if ((autoChatMode || autoListenAfter) && recognition && !isListening) {
+          setTimeout(() => {
+            if (!isSpeaking && !isListening) {
+              try { recognition.start(); } catch (e) {}
+            }
+          }, 350);
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setLanguage(lang) {
+      stopSpeaking();
+      pendingAction = null;
+      conversationTopic = null;
+      currentLang = lang;
+      document.getElementById('btnUz').classList.toggle('active', lang === 'uz');
+      document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+      if (recognition) {
+        recognition.lang = lang === 'uz' ? 'uz-UZ' : 'en-GB';
+      }
+      pickBestVoiceForLang(lang);
+      addMessage(
+        lang === 'uz'
+          ? "O'zbek tili faollashtirildi, janob Abdulbosit."
+          : "English protocol activated, Mr. Abdulbosit.",
+        'jarvis'
+      );
+    }
+
+    function addMessage(text, sender, shouldSpeak = true, autoListenAfter = false) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (sender === 'jarvis' && shouldSpeak && !isListening) {
+        speak(text, autoListenAfter);
+      }
+    }
+
+    function sendText() {
+      const val = cmdInput.value.trim();
+      if (!val) return;
+      cmdInput.value = '';
+      handleCommand(val);
+    }
+
+    function launchTarget(uri) {
+      const link = document.createElement('a');
+      link.href = uri;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function openWebsiteSafely(url, siteLabel) {
+      const win = window.open(url, '_blank');
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        return addMessage(
+          currentLang === 'uz'
+            ? `${siteLabel} saytini ochishga urindim, lekin brauzer yangi oynani blokladi. Tepada Pop-up ruxsatini yoqing, janob.`
+            : `Your browser blocked the pop-up for ${siteLabel}. Please allow pop-ups in the address bar, sir.`,
+          'jarvis'
+        );
+      }
+      return addMessage(
+        currentLang === 'uz'
+          ? `${siteLabel} sayti ochildi, janob.`
+          : `Opening ${siteLabel}, sir.`,
+        'jarvis'
+      );
+    }
+
+    function resolveWebsite(raw, cmd) {
+      if (cmd.includes('qidir') || cmd.includes('izla') || cmd.includes('search') || cmd.includes('haqida') || cmd.includes('nima') || cmd.includes('kim')) return null;
+      if (cmd.includes('telegram') || cmd.includes('vs code') || cmd.includes('vscode') || cmd.includes('kalkulyator') || cmd.includes('calculator') || cmd.includes('sozlama') || cmd.includes('settings') || cmd.includes('spotify')) {
+        return null;
+      }
+
+      const domainMatch = raw.match(/((?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+(?:\.[a-zA-Z]{2,})+(?:\/[^\s]*)?)/);
+      if (domainMatch) {
+        let matched = domainMatch[1];
+        const fullUrl = matched.startsWith('http') ? matched : `https://${matched}`;
+        return { url: fullUrl, label: matched };
+      }
+
+      const knownSites = [
+        { keys: ['youtube', 'yutub'], url: 'https://www.youtube.com', label: 'YouTube' },
+        { keys: ['github', 'gitxab'], url: 'https://github.com/fifaazimov-dot', label: 'GitHub' },
+        { keys: ['google', 'gugl'], url: 'https://www.google.com', label: 'Google' },
+        { keys: ['vercel', 'versel'], url: 'https://vercel.com', label: 'Vercel' },
+        { keys: ['instagram'], url: 'https://www.instagram.com', label: 'Instagram' },
+        { keys: ['chatgpt', 'gpt'], url: 'https://chatgpt.com', label: 'ChatGPT' },
+        { keys: ['gemini'], url: 'https://gemini.google.com', label: 'Gemini' },
+        { keys: ['uzum'], url: 'https://uzum.uz', label: 'Uzum Market' },
+        { keys: ['olx', 'oliks'], url: 'https://www.olx.uz', label: 'OLX.uz' },
+        { keys: ['kun uz', 'kunuz'], url: 'https://kun.uz', label: 'Kun.uz' },
+        { keys: ['daryo'], url: 'https://daryo.uz', label: 'Daryo.uz' },
+        { keys: ['yandex', 'yandeks'], url: 'https://yandex.uz', label: 'Yandex' },
+        { keys: ['tarjimon', 'translate'], url: 'https://translate.google.com', label: 'Google Translate' },
+        { keys: ['wikipedia', 'vikipediya'], url: 'https://uz.wikipedia.org', label: 'Wikipedia' },
+        { keys: ['oyinchoq', 'toys'], url: 'https://oyinchoqweb.vercel.app', label: 'OyinchoqWeb' },
+        { keys: ['gulweb', 'ibrohimflowers'], url: 'https://gulweb.vercel.app', label: 'IbrohimFlowers' }
+      ];
+
+      for (const site of knownSites) {
+        if (site.keys.some(k => cmd.includes(k))) {
+          return { url: site.url, label: site.label };
+        }
+      }
+
+      const hasOpenIntent = /(saytini|saytga|saytni|sayt|ga kir|ni och|ochib ber|och|open|launch|go to)/i.test(cmd);
+      if (hasOpenIntent) {
+        const cleanedName = cmd
+          .replace(/(saytini|saytga|saytni|sayt|ichiga|kirib|qoy|qo'y|kir|ochib ber|ni och|ga|ni|och|open|launch|go to|website|site|jarvis|janob|iltimos)/gi, ' ')
+          .replace(/[^a-z0-9-]/gi, ' ')
+          .trim();
+
+        if (cleanedName && /^[a-z0-9-]{2,30}$/.test(cleanedName)) {
+          const formattedLabel = cleanedName.charAt(0).toUpperCase() + cleanedName.slice(1);
+          return { url: `https://www.${cleanedName}.com`, label: `${formattedLabel}.com` };
+        }
+      }
+
+      return null;
+    }
+
+    function isAffirmative(cmd) {
+      const clean = cmd.replace(/[.,!?']/g, '').trim();
+      const yesWords = [
+        'ha', 'xa', 'haa', 'xaa', 'albatta', 'mayli', 'hop', "xo'p", 'xop',
+        'qidir', 'och', 'bajar', 'ok', 'okay', 'yes', 'yeah', 'yep', 'sure', 'do it'
+      ];
+      return yesWords.includes(clean) || clean.startsWith('ha ') || clean.startsWith('xa ') || clean.startsWith('yes ');
+    }
+
+    function isNegative(cmd) {
+      const clean = cmd.replace(/[.,!?']/g, '').trim();
+      const noWords = [
+        'yoq', "yo'q", 'yoo', 'yok', 'kerakmas', 'kerak emas', 'shart emas', 'shartmas',
+        'bekor qil', 'qidirma', 'ochma', 'no', 'nope', 'nah', 'cancel', 'dont', "don't"
+      ];
+      return noWords.includes(clean) || clean.startsWith('yoq ') || clean.startsWith("yo'q ") || clean.startsWith('no ');
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // LIVE AI KNOWLEDGE ENGINE (Gemini API -> Live Weather -> Wikipedia Knowledge)
+    async function fetchAIInformation(rawQuery) {
+      reactor.classList.add('thinking');
+      stateLabel.textContent = currentLang === 'uz' ? 'TAHLIL QILMOQDAMAN...' : 'ANALYZING DATA...';
+
+      const geminiKey = localStorage.getItem('jarvis_gemini_key');
+
+      // 1. If Gemini API Key is configured, use full Generative AI!
+      if (geminiKey) {
+        try {
+          const systemPrompt = currentLang === 'uz'
+            ? "Sen J.A.R.V.I.S. — janob Abdulbositning aqlli sun'iy intellekt yordamchisisiz. Savollarga o'zbek tilida aniq, mantiqli, xuddi tirik sun'iy intellektdek 2-4 gap bilan javob ber. Belgilar va yulduzchalar ishlatma."
+            : "You are J.A.R.V.I.S., Mr. Abdulbosit's AI assistant. Answer concisely in 2-4 clear sentences without markdown symbols.";
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\nSavol: ${rawQuery}` }] }]
+            })
+          });
+          const data = await res.json();
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText) {
+            reactor.classList.remove('thinking');
+            stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+            return addMessage(aiText.trim(), 'jarvis');
+          }
+        } catch (e) {}
+      }
+
+      // 2. Live Weather Check (Open-Meteo API — Free, No Key Required)
+      const lower = rawQuery.toLowerCase();
+      if (lower.includes('ob-havo') || lower.includes('ob havo') || lower.includes('harorat') || lower.includes('weather')) {
+        try {
+          let city = 'Tashkent';
+          let cityDisplay = 'Toshkent';
+          const cities = [
+            { key: 'samarqand', en: 'Samarkand', uz: 'Samarqand' },
+            { key: 'buxoro', en: 'Bukhara', uz: 'Buxoro' },
+            { key: 'andijon', en: 'Andijan', uz: 'Andijon' },
+            { key: 'farg\'ona', en: 'Fergana', uz: "Farg'ona" },
+            { key: 'fargona', en: 'Fergana', uz: "Farg'ona" },
+            { key: 'namangan', en: 'Namangan', uz: 'Namangan' },
+            { key: 'xiva', en: 'Khiva', uz: 'Xiva' },
+            { key: 'nukus', en: 'Nukus', uz: 'Nukus' },
+            { key: 'qarshi', en: 'Qarshi', uz: 'Qarshi' }
+          ];
+          for (const c of cities) {
+            if (lower.includes(c.key)) {
+              city = c.en;
+              cityDisplay = c.uz;
+              break;
+            }
+          }
+
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+          const geoData = await geoRes.json();
+          if (geoData.results && geoData.results[0]) {
+            const { latitude, longitude } = geoData.results[0];
+            const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+            const wData = await wRes.json();
+            const temp = Math.round(wData.current_weather.temperature);
+            const wind = Math.round(wData.current_weather.windspeed);
+
+            reactor.classList.remove('thinking');
+            stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+            return addMessage(
+              currentLang === 'uz'
+                ? `Hozirgi sun'iy yo'ldosh ma'lumotlariga ko'ra, ${cityDisplay}da havo harorati ${temp} daraja iliq, shamol tezligi soatiga ${wind} kilometr.`
+                : `Current telemetry indicates ${temp} degrees Celsius in ${city}, with wind speeds of ${wind} kilometers per hour.`,
+              'jarvis'
+            );
+          }
+        } catch (e) {}
+      }
+
+      // 3. Built-in Programming & Tech AI Knowledge
+      if (lower.includes('html') || lower.includes('css') || lower.includes('javascript') || lower.includes('react')) {
+        reactor.classList.remove('thinking');
+        stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+        if (lower.includes('react')) {
+          return addMessage(
+            "React — bu Meta kompaniyasi yaratgan zamonaviy JavaScript kutubxonasi bo'lib, tezkor va komponentlarga asoslangan veb-ilovalar qurish uchun ishlatiladi, janob.",
+            'jarvis'
+          );
+        }
+        if (lower.includes('javascript')) {
+          return addMessage(
+            "JavaScript — veb-sahifalarga jon bag'ishlovchi asosiy dasturlash tili. Men ham aynan JavaScript algoritmlari asosida ishlayapman, janob.",
+            'jarvis'
+          );
+        }
+      }
+
+      // 4. Live Wikipedia AI Knowledge Extraction (Uzbek first, then English fallback)
+      const cleanTopic = rawQuery
+        .replace(/(haqida ma'lumot ber|haqida malumot ber|haqida aytib ber|haqida tushuntir|haqida|ma'lumot ber|malumot ber|nima u|nima degani|nima|kim u|kim bo'lgan|kim|qayerda|qachon|tushuntirib ber|aytib ber|what is|who is|tell me about|\?)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (cleanTopic.length >= 2) {
+        const langsToTry = currentLang === 'uz' ? ['uz', 'en'] : ['en', 'uz'];
+        for (const wikiLang of langsToTry) {
+          try {
+            const searchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanTopic)}&srlimit=1&format=json&origin=*`;
+            const sRes = await fetch(searchUrl);
+            const sData = await sRes.json();
+            const topHit = sData?.query?.search?.[0];
+
+            if (topHit) {
+              const extractUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&pageids=${topHit.pageid}&format=json&origin=*`;
+              const eRes = await fetch(extractUrl);
+              const eData = await eRes.json();
+              const page = eData?.query?.pages?.[topHit.pageid];
+              const summary = page?.extract?.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+
+              if (summary && summary.length > 25) {
+                reactor.classList.remove('thinking');
+                stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+                const prefix = currentLang === 'uz'
+                  ? `Ma'lumotlar bazamga ko'ra: `
+                  : `According to my knowledge base: `;
+                return addMessage(`${prefix}${summary}`, 'jarvis');
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      // 5. Fallback if nothing found in Wikipedia
+      reactor.classList.remove('thinking');
+      stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+      pendingAction = { type: 'google_search', query: rawQuery };
+      addMessage(
+        currentLang === 'uz'
+          ? `Bu mavzu bo'yicha ichki bazamda qisqa ma'lumot topilmadi, janob. Buni Google'dan qidirib beraymi?`
+          : `I couldn't find a direct summary in my local archive, sir. Shall I search Google for "${rawQuery}"?`,
+        'jarvis',
+        true,
+        true
+      );
+    }
+
+    async function handleCommand(raw) {
+      addMessage(raw, 'user', false);
+      const cmd = raw.toLowerCase().trim();
+
+      // 1. CHECK PENDING CONFIRMATION ("Ha" / "Yo'q")
+      if (pendingAction) {
+        if (isAffirmative(cmd)) {
+          const action = pendingAction;
+          pendingAction = null;
+
+          if (action.type === 'google_search') {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(action.query)}`, '_blank');
+            return addMessage(
+              currentLang === 'uz'
+                ? `Xo'p bo'ladi, janob. "${action.query}" bo'yicha Gugldan qidiruv ochdim.`
+                : `Right away, sir. Searching Google for ${action.query}.`,
+              'jarvis'
+            );
+          }
+
+          if (action.type === 'open_url') {
+            if (action.url.endsWith('://')) {
+              launchTarget(action.url);
+              return addMessage(currentLang === 'uz' ? action.replyUz : action.replyEn, 'jarvis');
+            }
+            return openWebsiteSafely(action.url, action.label || action.url);
+          }
+        }
+
+        if (isNegative(cmd)) {
+          pendingAction = null;
+          return addMessage(
+            currentLang === 'uz'
+              ? pickRandom([
+                  "Tushunarli, janob. Bekor qildim. Yana qanday savolingiz bor?",
+                  "Xo'p, qidirmadim. Boshqa mavzuda gaplashamizmi?",
+                  "Mayli, janob. Buyrug'ingizni kutyapman."
+                ])
+              : "Understood, sir. Cancelled.",
+            'jarvis'
+          );
+        }
+
+        pendingAction = null;
+      }
+
+      // 2. STANDALONE "HA" / "YO'Q"
+      if (isAffirmative(cmd)) {
+        if (conversationTopic === 'how_are_you') {
+          conversationTopic = null;
+          return addMessage(
+            currentLang === 'uz'
+              ? "Ajoyib! Bugun qanday savollar yoki loyihalar ustida ishlayapmiz, janob?"
+              : "Glad to hear it, sir. What are we working on today?",
+            'jarvis',
+            true,
+            true
+          );
+        }
+        return addMessage(
+          currentLang === 'uz'
+            ? "Eshitaman, janob Abdulbosit. Qanday savol yoki buyrug'ingiz bor?"
+            : "Yes, sir? How may I assist?",
+          'jarvis',
+          true,
+          true
+        );
+      }
+
+      if (isNegative(cmd)) {
+        conversationTopic = null;
+        return addMessage(
+          currentLang === 'uz'
+            ? "Tushunarli, janob. Men shu yerdaman, savol tug'ilsa bemalol so'rang."
+            : "Very well, sir. I am here whenever you need me.",
+          'jarvis'
+        );
+      }
+
+      // 3. DESKTOP APPS
+      if (cmd.includes('telegram')) {
+        launchTarget('tg://');
+        return addMessage(
+          currentLang === 'uz' ? 'Kompyuterdagi Telegram ilovasi ochilmoqda.' : 'Launching Telegram Desktop.',
+          'jarvis'
+        );
+      }
+      if (cmd.includes('vs code') || cmd.includes('vscode')) {
+        launchTarget('vscode://');
+        return addMessage(
+          currentLang === 'uz' ? 'Visual Studio Code ishga tushirildi, janob.' : 'Opening Visual Studio Code.',
+          'jarvis'
+        );
+      }
+      if (cmd.includes('kalkulyator') || cmd.includes('calculator')) {
+        launchTarget('calculator://');
+        return addMessage(
+          currentLang === 'uz' ? 'Windows kalkulyatori ochildi.' : 'Launching Windows Calculator.',
+          'jarvis'
+        );
+      }
+      if (cmd.includes('sozlama') || cmd.includes('settings') || cmd.includes('nastroyka')) {
+        launchTarget('ms-settings:');
+        return addMessage(
+          currentLang === 'uz' ? 'Tizim sozlamalari ochildi.' : 'Opening Windows Settings.',
+          'jarvis'
+        );
+      }
+      if (cmd.includes('spotify')) {
+        launchTarget('spotify:');
+        return addMessage(
+          currentLang === 'uz' ? 'Spotify ilovasi ochilmoqda.' : 'Launching Spotify.',
+          'jarvis'
+        );
+      }
+
+      // 4. DIRECT SEARCH
+      if (cmd.includes('qidir') || cmd.includes('izla') || cmd.includes('search')) {
+        const query = raw.replace(/google dan|google'dan|youtube dan|qidir|izla|search/gi, '').trim();
+        if (cmd.includes('youtube')) {
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
+          return addMessage(
+            currentLang === 'uz' ? `YouTube'dan ${query} qidirilmoqda.` : `Searching YouTube for ${query}.`,
+            'jarvis'
+          );
+        }
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+        return addMessage(
+          currentLang === 'uz' ? `Google'dan ${query} qidirilmoqda.` : `Searching Google for ${query}.`,
+          'jarvis'
+        );
+      }
+
+      // 5. OPEN ANY WEBSITE
+      const targetSite = resolveWebsite(raw, cmd);
+      if (targetSite) {
+        return openWebsiteSafely(targetSite.url, targetSite.label);
+      }
+
+      // 6. PERSONAL CONVERSATION
+      if (cmd.includes('qalaysan') || cmd.includes('ishlar qalay') || cmd.includes('nima gap') || cmd.includes('ahvol') || cmd.includes('how are you')) {
+        conversationTopic = 'how_are_you';
+        return addMessage(
+          currentLang === 'uz'
+            ? "Rahmat, janob Abdulbosit! Barcha neyron tizimlarim a'lo darajada ishlayapti. O'zingizning ishlaringiz va kayfiyatingiz qalay?"
+            : "Operating at peak efficiency, Mr. Abdulbosit! How are you doing today, sir?",
+          'jarvis',
+          true,
+          true
+        );
+      }
+
+      if (cmd.includes('sen kimsan') || cmd.includes('isming nima') || cmd.includes('kim yaratgan') || cmd.includes('who are you')) {
+        return addMessage(
+          currentLang === 'uz'
+            ? "Men JARVISman — janob Abdulbosit tomonidan yaratilgan shaxsiy sun'iy intellekt yordamchisi. Savollaringizga ilmiy va aniq ma'lumot berish, ilova va saytlarni boshqarish uchun tayyorman."
+            : "I am JARVIS, your personal AI assistant created by Mr. Abdulbosit.",
+          'jarvis'
+        );
+      }
+
+      if (cmd.includes('men kimman') || cmd.includes('ismim nima') || cmd.includes('who am i')) {
+        return addMessage(
+          currentLang === 'uz'
+            ? "Siz janob Abdulbositsiz — mening yaratuvchim va dasturchi."
+            : "You are Mr. Abdulbosit, my creator.",
+          'jarvis'
+        );
+      }
+
+      if (cmd.includes('rahmat') || cmd.includes('raxmat') || cmd.includes('malades') || cmd.includes("gap yo'q") || cmd.includes('thank')) {
+        return addMessage(
+          currentLang === 'uz'
+            ? "Arzimaydi, janob Abdulbosit! Har doim xizmatingizdaman."
+            : "You are very welcome, sir.",
+          'jarvis'
+        );
+      }
+
+      if (cmd.includes('salom') || cmd.includes('assalom') || cmd.includes('hello') || cmd.includes('hi')) {
+        return addMessage(
+          currentLang === 'uz'
+            ? "Va alaykum assalom, janob Abdulbosit! Qanday mavzuda ma'lumot kerak yoki qaysi saytga kiramiz?"
+            : "Greetings, Mr. Abdulbosit. What information do you need today?",
+          'jarvis',
+          true,
+          true
+        );
+      }
+
+      // 7. TIME & DATE
+      if (cmd.includes('soat') || cmd.includes('vaqt') || cmd.includes('time')) {
+        const time = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+        return addMessage(
+          currentLang === 'uz' ? `Hozir soat ${time}, janob.` : `It is ${time}, sir.`,
+          'jarvis'
+        );
+      }
+
+      if (cmd.includes('sana') || cmd.includes('kun') || cmd.includes('date')) {
+        const date = new Date().toLocaleDateString('uz-UZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        return addMessage(
+          currentLang === 'uz' ? `Bugun ${date}.` : `Today is ${date}.`,
+          'jarvis'
+        );
+      }
+
+      // 8. NOTES & MATH & JOKES
+      if (cmd.startsWith('eslatma') || cmd.startsWith('note')) {
+        const noteText = raw.replace(/eslatma qo'sh|eslatma:|note:/gi, '').trim();
+        if (noteText) {
+          saveNote(noteText);
+          return addMessage(
+            currentLang === 'uz' ? `${noteText} xotiraga saqlandi.` : `Saved ${noteText} to notes.`,
+            'jarvis'
+          );
+        }
+      }
+
+      if (/^[0-9+\-*/().\s]+$/.test(cmd) && /[+\-*/]/.test(cmd)) {
+        try {
+          const result = Function('"use strict";return (' + cmd + ')')();
+          return addMessage(
+            currentLang === 'uz' ? `Hisob-kitob natijasi: ${result}` : `The answer is ${result}.`,
+            'jarvis'
+          );
+        } catch (e) {}
+      }
+
+      if (cmd.includes('hazil') || cmd.includes('kuldir') || cmd.includes('joke')) {
+        const jokes = [
+          "Dasturchi uxlashdan oldin ikkita stakan qo'yadi: biri suv bilan — chanqasa ichish uchun, ikkinchisi bo'sh — chanqamasa ichmaslik uchun.",
+          "Bug'lar kodda o'z-o'zidan paydo bo'lmaydi, ularni biz mehr bilan yozamiz, janob.",
+          "Stark janoblari har doim aytardilar: avval ishlatib ko'r, keyin dokumentatsiyani o'qi."
+        ];
+        return addMessage(pickRandom(jokes), 'jarvis');
+      }
+
+      // 9. ALL OTHER QUERIES -> REAL AI KNOWLEDGE ENGINE!
+      await fetchAIInformation(raw);
+    }
+
+    // Speech Recognition with strict Anti-Interrupt
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'uz-UZ';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        stopSpeaking();
+        isListening = true;
+        reactor.classList.add('listening');
+        micBtn.classList.add('active');
+        stateLabel.textContent = currentLang === 'uz' ? 'SIZNI ESHITYAPMAN...' : 'LISTENING TO YOU...';
+      };
+
+      recognition.onspeechstart = () => {
+        stopSpeaking();
+      };
+
+      recognition.onresult = (event) => {
+        isListening = false;
+        const transcript = event.results[0][0].transcript;
+        handleCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        reactor.classList.remove('listening');
+        micBtn.classList.remove('active');
+        stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        reactor.classList.remove('listening');
+        micBtn.classList.remove('active');
+        if (!isSpeaking) {
+          stateLabel.textContent = currentLang === 'uz' ? 'KUTISH REJIMIDA' : 'STANDBY MODE';
+        }
+      };
+    }
+
+    function toggleVoice() {
+      stopSpeaking();
+      if (!recognition) {
+        return addMessage("Brauzeringiz mikrofonni qo'llab-quvvatlamaydi.", 'jarvis');
+      }
+      if (isListening) recognition.stop();
+      else {
+        try { recognition.start(); } catch (e) {}
+      }
+    }
+
+    // Notes
+    let notes = JSON.parse(localStorage.getItem('jarvis_notes') || '[]');
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      document.getElementById('noteCount').textContent = notes.length;
+      list.innerHTML = notes.map((n, i) => `
+        <div class="note-item">
+          <span>${n}</span>
+          <button onclick="deleteNote(${i})">X</button>
+        </div>
+      `).join('');
+    }
+    function saveNote(text) {
+      notes.push(text);
+      localStorage.setItem('jarvis_notes', JSON.stringify(notes));
+      renderNotes();
+    }
+    function addNote() {
+      const input = document.getElementById('noteInput');
+      if (!input.value.trim()) return;
+      saveNote(input.value.trim());
+      input.value = '';
+    }
+    function deleteNote(idx) {
+      notes.splice(idx, 1);
+      localStorage.setItem('jarvis_notes', JSON.stringify(notes));
+      renderNotes();
+    }
+
+    renderNotes();
+    addMessage("Xayrli kun, janob Abdulbosit. Neyron bilim bazasi va yangilangan ovoz tizimi tayyor. Qanday ma'lumot kerak?", 'jarvis', false);
+  </script>
+</body>
+</html>
